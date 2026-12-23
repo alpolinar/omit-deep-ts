@@ -39,6 +39,11 @@ omitDeep([{ a: 1, b: 2 }, { a: 3, b: 4 }], "a");
 omitDeep({ a: 1, b: 2, c: 3 }, ["a", "b"]);
 // → { c: 3 }
 
+// Readonly key tuples (e.g. `as const`)
+const keys = ["a", "b"] as const;
+omitDeep({ a: 1, b: 2, c: 3 }, keys);
+// → { c: 3 }
+
 // Multiple keys (variadic syntax — drop-in compatible with omit-deep-lodash)
 omitDeep({ a: 1, b: 2, c: 3 }, "a", "b");
 // → { c: 3 }
@@ -46,17 +51,17 @@ omitDeep({ a: 1, b: 2, c: 3 }, "a", "b");
 
 ## API
 
-### `omitDeep<T>(input: T, props: string | string[], ...rest: string[]): T`
+### `omitDeep<T>(input: T, props: string | readonly string[], ...rest: string[]): T`
 
 Recursively removes the specified keys from `input`.
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | `input` | `T` | The object, array, or value to process. |
-| `props` | `string \| string[]` | Key(s) to omit. |
-| `...rest` | `string[]` | Additional keys (variadic overload for drop-in compatibility). |
+| `props` | `string \| readonly string[]` | Key(s) to omit. |
+| `...rest` | `string[]` | Additional keys (variadic syntax for drop-in compatibility). |
 
-**Returns** a new deep copy of `input` with the specified keys removed. Primitives and `undefined` are returned unchanged. `null` values within objects are preserved as-is.
+**Returns** a new deep copy of `input` with the specified keys removed. Primitives, `null`, `undefined`, functions, and non-plain built-in objects (e.g. `Date`, `RegExp`, `Map`, `Set`) are returned unchanged. Circular references are preserved safely without throwing.
 
 ## Features
 
@@ -65,7 +70,7 @@ Recursively removes the specified keys from `input`.
 - **Dual format** — ships both CommonJS (`.js`) and ESM (`.mjs`)
 - **Source maps** included
 - **Drop-in compatible** with `omit-deep-lodash` variadic API
-- **Handles edge cases** — `null`, `undefined`, primitives, deeply nested arrays
+- **Handles edge cases** — `null`, `undefined`, primitives, deeply nested and sparse arrays, circular references, `readonly` key arrays, and `"__proto__"` keys
 
 ## Development
 
@@ -101,6 +106,7 @@ omit-deep-ts/
 ├── vitest.config.ts       # Vitest config
 ├── tsconfig.json          # TypeScript config
 ├── biome.json             # Biome linter/formatter config
+├── CHANGELOG.md           # Release history
 └── package.json
 ```
 
