@@ -19,11 +19,11 @@
   },
   "engines": {
     "node": ">=24",
-    "pnpm": ">=10.33.0"
+    "pnpm": ">=12.0.0"
   },
   "license": "MIT",
   "sideEffects": false,
-  "packageManager": "pnpm@10.33.0",
+  "packageManager": "pnpm@12.30.1",
   "author": "Al Polinar",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
