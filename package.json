@@ -1,6 +1,6 @@
 {
   "name": "omit-deep-ts",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Drop-in Typescript replacement for omit-deep-lodash with no dependencies",
   "keywords": [
     "omit",
