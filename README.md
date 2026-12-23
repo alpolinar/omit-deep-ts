@@ -71,8 +71,8 @@ Recursively removes the specified keys from `input`.
 
 ### Prerequisites
 
-- Node.js ≥ 24
-- pnpm ≥ 10.33.0
+- Node.js ≥ 24 (tested on Node 24 & 26)
+- pnpm ≥ 12.0.0
 
 > **Tip:** This project includes a [`mise.toml`](./mise.toml) — if you use [mise](https://mise.jdx.dev), the correct tool versions are installed automatically.
 
