@@ -4,8 +4,6 @@ on:
   push:
     branches:
       - main
-    tags:
-      - 'v*'
   pull_request:
     branches:
       - main
@@ -40,6 +38,9 @@ jobs:
       - name: Run linter
         run: pnpm run lint
 
+      - name: Verify changelog entry
+        run: node .github/scripts/extract-changelog.mjs >/dev/null
+
       - name: Run typecheck
         run: pnpm run typecheck
 
@@ -63,19 +64,101 @@ jobs:
   publish:
     needs: build-and-test
     runs-on: ubuntu-latest
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       id-token: write
-      contents: read
+      contents: write
+    concurrency:
+      group: release
+      cancel-in-progress: false
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
 
+      - name: Detect new version
+        id: detect
+        shell: bash
+        run: |
+          VERSION="$(jq -r .version package.json)"
+          PKG_NAME="$(jq -r .name package.json)"
+
+          if [ -z "$PKG_NAME" ] || [ "$PKG_NAME" = "null" ]; then
+            echo "Invalid or missing name in package.json." >&2
+            exit 1
+          fi
+
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "Invalid semver version in package.json: ${VERSION}" >&2
+            exit 1
+          fi
+
+          TAG="v${VERSION}"
+          if [[ "$VERSION" == *-* ]]; then
+            IS_PRERELEASE="true"
+          else
+            IS_PRERELEASE="false"
+          fi
+
+          TAG_STATUS=0
+          git ls-remote --exit-code --tags origin "refs/tags/${TAG}" >/dev/null 2>&1 || TAG_STATUS=$?
+          if [ "$TAG_STATUS" -eq 0 ]; then
+            echo "Tag ${TAG} already exists; skipping publish and release."
+            echo "should_release=false" >> "$GITHUB_OUTPUT"
+          elif [ "$TAG_STATUS" -eq 2 ]; then
+            echo "New version detected: ${VERSION} (tag ${TAG})."
+            {
+              echo "should_release=true"
+              echo "version=${VERSION}"
+              echo "tag=${TAG}"
+              echo "pkg_name=${PKG_NAME}"
+              echo "is_prerelease=${IS_PRERELEASE}"
+            } >> "$GITHUB_OUTPUT"
+          else
+            echo "Failed to check remote tag ${TAG} (exit ${TAG_STATUS})." >&2
+            exit "$TAG_STATUS"
+          fi
+
       - name: Setup mise
+        if: steps.detect.outputs.should_release == 'true'
         uses: jdx/mise-action@v5
+        with:
+          cache_key: '{{default}}-node-publish'
+
+      - name: Extract release notes
+        if: steps.detect.outputs.should_release == 'true'
+        env:
+          VERSION: ${{ steps.detect.outputs.version }}
+        run: node .github/scripts/extract-changelog.mjs "$VERSION" > "$RUNNER_TEMP/release-notes.md"
 
       - name: Install dependencies
+        if: steps.detect.outputs.should_release == 'true'
         run: pnpm install
 
       - name: Publish to NPM
-        run: pnpm publish --provenance --no-git-checks
+        if: steps.detect.outputs.should_release == 'true'
+        env:
+          PKG_NAME: ${{ steps.detect.outputs.pkg_name }}
+          VERSION: ${{ steps.detect.outputs.version }}
+          IS_PRERELEASE: ${{ steps.detect.outputs.is_prerelease }}
+        run: |
+          PUBLISHED="$(npm view "${PKG_NAME}@${VERSION}" version 2>/dev/null || true)"
+          if [ "$PUBLISHED" = "$VERSION" ]; then
+            echo "${PKG_NAME}@${VERSION} is already published on npm; skipping publish."
+          elif [ "$IS_PRERELEASE" = "true" ]; then
+            pnpm publish --provenance --no-git-checks --tag next
+          else
+            pnpm publish --provenance --no-git-checks
+          fi
+
+      - name: Create git tag and GitHub Release
+        if: steps.detect.outputs.should_release == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.detect.outputs.tag }}
+          IS_PRERELEASE: ${{ steps.detect.outputs.is_prerelease }}
+        run: |
+          if [ "$IS_PRERELEASE" = "true" ]; then
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --notes-file "$RUNNER_TEMP/release-notes.md" --prerelease
+          else
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --notes-file "$RUNNER_TEMP/release-notes.md"
+          fi
