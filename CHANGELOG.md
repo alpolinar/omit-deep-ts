@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-28
+
+### Added
+
+- Exported `OmitDeep<T, K>`, `DeepKeys<T, D = 8>`, and `KeySuggestion<T>` utility types (defined in `src/types.ts` and re-exported from `src/index.ts`) with JSDoc comments in emitted declarations for recursive key omission, nested key extraction, and IDE key autocomplete; out-of-range `DeepKeys` depths clamp cleanly to `never` ([#7](https://github.com/alpolinar/omit-deep-ts/issues/7)).
+- Added `"./package.json": "./package.json"` subpath export in `package.json` ([#7](https://github.com/alpolinar/omit-deep-ts/issues/7)).
+- Added `docs/types.md` documenting the internal helper types, exported utility types, and `1.x` signature design ([#7](https://github.com/alpolinar/omit-deep-ts/issues/7)).
+- Enabled Vitest typechecking for `test/**/*.test-d.ts`, added the `pnpm run test:types` script, and added `test/index.test-d.ts` covering `OmitDeep`, `DeepKeys`, `KeySuggestion`, and `1.x` call compatibility ([#7](https://github.com/alpolinar/omit-deep-ts/issues/7)).
+
+### Changed
+
+- Refactored `src/index.ts` into a pure barrel export file (`src/omit-deep.ts` for runtime logic, `src/types.ts` for types), updating `omitDeep`'s public overload to accept `KeySuggestion<T>` for nested IDE key autocomplete while preserving the `1.x` return type `T` and leaving runtime behavior untouched ([#7](https://github.com/alpolinar/omit-deep-ts/issues/7)).
+- Updated `README.md` with exported type utility documentation, usage examples, a link to `docs/types.md`, `test:types` script, and updated project structure for `1.2.0` ([#7](https://github.com/alpolinar/omit-deep-ts/issues/7)).
+
 ## [1.1.0] - 2026-12-23
 
 ### Added
