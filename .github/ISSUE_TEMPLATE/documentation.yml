@@ -1,0 +1,34 @@
+name: Documentation
+description: Report missing, unclear, or outdated documentation in README, docs/types.md, or JSDoc
+title: "[Docs]: "
+labels: ["documentation"]
+body:
+  - type: dropdown
+    id: location
+    attributes:
+      label: Location
+      description: Where is the documentation issue?
+      options:
+        - README.md
+        - docs/types.md
+        - Inline JSDoc / Type declarations
+        - CHANGELOG.md
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: details
+    attributes:
+      label: What needs improvement?
+      description: Describe what is unclear, inaccurate, or missing.
+    validations:
+      required: true
+
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested change
+      description: Optionally provide proposed wording or an example snippet.
+    validations:
+      required: false

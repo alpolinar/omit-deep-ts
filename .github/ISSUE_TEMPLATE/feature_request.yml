@@ -1,0 +1,55 @@
+name: Feature request
+description: Propose a new feature, type utility improvement, or API enhancement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      description: What area does this request belong to?
+      options:
+        - Runtime API
+        - TypeScript types / IDE autocomplete
+        - Performance
+        - Breaking change (next major)
+        - Tooling / DX
+    validations:
+      required: true
+
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Problem / motivation
+      description: Describe the use case or limitation this change would address.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposed_api
+    attributes:
+      label: Proposed API / behavior
+      description: Share a concrete code example showing the desired runtime usage and/or resulting TypeScript types.
+      render: typescript
+      placeholder: |
+        import { omitDeep, type OmitDeep } from "omit-deep-ts";
+
+        // Example usage or expected type behavior
+    validations:
+      required: true
+
+  - type: textarea
+    id: compatibility
+    attributes:
+      label: Compatibility & constraints
+      description: Note any impact on 1.x backwards compatibility, omit-deep-lodash drop-in compatibility, or the zero-dependency policy.
+    validations:
+      required: false
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Describe any workarounds or alternative designs you considered.
+    validations:
+      required: false

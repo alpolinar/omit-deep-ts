@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: API & Usage Documentation
+    url: https://github.com/alpolinar/omit-deep-ts#readme
+    about: Read the README for installation, usage examples, and API reference.
+  - name: Type Utilities Reference
+    url: https://github.com/alpolinar/omit-deep-ts/blob/main/docs/types.md
+    about: Learn how OmitDeep, DeepKeys, and KeySuggestion work under the hood.
