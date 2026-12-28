@@ -1,6 +1,6 @@
 {
   "name": "omit-deep-ts",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Drop-in Typescript replacement for omit-deep-lodash with no dependencies",
   "keywords": [
     "omit",
@@ -38,7 +38,8 @@
         "types": "./dist/index.d.ts",
         "default": "./dist/index.js"
       }
-    }
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "dist"
@@ -48,6 +49,7 @@
     "dev": "tsup --watch",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:types": "vitest run --typecheck.only",
     "lint": "biome lint",
     "format": "biome format --write .",
     "check": "biome check --write .",

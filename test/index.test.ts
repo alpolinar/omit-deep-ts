@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { omitDeep } from "../src/index";
+import { omitDeep } from "../src/omit-deep";
 
 describe("omitDeep", () => {
   it("omits a key from flat object", () => {
